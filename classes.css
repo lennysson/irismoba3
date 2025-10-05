@@ -1,0 +1,402 @@
+/* ============================= */
+/* VARIÁVEIS                     */
+/* ============================= */
+:root { 
+  --primary: #5a6f89;
+  --panel-bg: #2c3e50;
+  --highlight: #1abc9c;
+  --muted: #3a4a5a;
+  --glass: rgba(255,255,255,0.03);
+}
+
+/* ============================= */
+/* RESET & BASE                  */
+/* ============================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--primary);
+  color: white;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================= */
+/* LAYOUT PRINCIPAL              */
+/* ============================= */
+header {
+  height: 56px;
+  line-height: 56px;
+  padding: 0 18px;
+  background: var(--panel-bg);
+  box-shadow: 0 4px 12px rgba(0,0,0,.4);
+  font-weight: 700;
+  font-size: 18px;
+  text-align: center;
+  flex: 0 0 56px;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ============================= */
+/* PAINÉIS                       */
+/* ============================= */
+.painel {
+  flex: 1;
+  background: var(--muted);
+  margin: 8px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.3);
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.painel-col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.subpainel {
+  flex: 1;
+  margin: 6px;
+  background: var(--panel-bg);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2);
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.side-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  flex: 1;
+  overflow: auto;
+  padding: 6px;
+}
+
+/* ============================= */
+/* PAINEL DE SALAS               */
+/* ============================= */
+.room-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel-bg);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+.room-panel h3 {
+  font-size: clamp(12px,1vw,16px);
+  margin: 0 0 6px 0;
+  text-align: center;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* ============================= */
+/* BOTÕES                        */
+/* ============================= */
+.icon-btn {
+  position: relative;
+}
+
+/* Tooltip customizado */
+.icon-btn::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: 120%; /* aparece acima */
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.icon-btn:hover::after {
+  opacity: 1;
+}
+
+.icon-btn,
+.icon-btn-red-remote,
+.btn {
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  font-size: clamp(12px,1vw,16px);
+  text-align: center;
+  transition: background 0.2s;
+}
+
+.icon-btn {
+  flex: 1 1 30%;
+  min-width: 30px;
+  padding: 4px 6px;
+  background: #5a6f89;
+}
+
+.icon-btn.active {
+  background: #2ecc71 !important;
+}
+
+.icon-btn:hover {
+  background: #3498db !important;
+}
+
+.icon-btn-red-remote {
+  flex: 1 1 30%;
+  min-width: 30px;
+  padding: 4px 6px;
+  background: #e74c3c;
+}
+
+.icon-btn-red-remote.active {
+  background: #2ecc71 !important;
+}
+
+.icon-btn-red-remote:hover {
+  background: #3498db !important;
+}
+
+  /* Classe ativa para botões ligados */
+  .icon-btn.active {
+    background-color: #4CAF50;
+    color: white;
+  }
+  .icon-btn-red-remote.active {
+    background-color: #FF3B3B;
+    color: white;
+  }
+
+.remote-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.btn {
+  padding: 6px 8px;
+  background: #5a6f89;
+}
+
+.btn.power   { background: #e74c3c; }
+.btn.menu    { background: #3498db; }
+.btn.nav     { background: #1abc9c; }
+.btn.channel,
+.btn.volume  { background: #9b59b6; }
+.btn.gray    { background: #3498db; }
+
+.btn:hover { opacity: 0.8; }
+
+/* Botões coloridos */
+.power       { background: #e74c3c; }
+.number      { background: #2ecc71; }
+.menu        { background: #f39c12; }
+.nav         { background: #3498db; }
+.media       { background: #9b59b6; }
+
+.color-btn {
+  height: 25px;
+  font-size: 9px;
+}
+
+.color-row {
+  grid-column: span 3;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.color-red    { background: #e74c3c; }
+.color-green  { background: #27ae60; }
+.color-yellow { background: #f1c40f; color: #000; }
+.color-blue   { background: #2980b9; }
+
+/* ============================= */
+/* SENSORES                      */
+/* ============================= */
+.sensor-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(100px,1fr));
+  gap: 6px;
+  flex: 1;
+}
+
+.sensor-card {
+  background: var(--muted);
+  border-radius: 8px;
+  padding: 6px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.sensor-card h4 {
+  margin: 0 0 4px 0;
+  font-size: clamp(12px,1vw,14px);
+}
+
+.sensor-card .values {
+  display: flex;
+  justify-content: space-around;
+  font-size: clamp(10px,1vw,12px);
+}
+
+/* ============================= */
+/* CLIMA                         */
+/* ============================= */
+.weather-card {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px,1vw,8px);
+  min-height: 120px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.weather-search {
+  display: flex;
+  gap: 6px;
+}
+
+.weather-search input {
+  flex: 1;
+  padding: 6px;
+  border-radius: 6px;
+  border: none;
+  background: #5a6f89;
+  color: #fff;
+}
+
+.weather-search button {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: none;
+  background: #5a6f89;
+  color: #fff;
+  cursor: pointer;
+}
+
+.current-weather {
+  text-align: center;
+  font-size: clamp(13px,1vw,16px);
+}
+
+.hourly-forecast {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(40px,1fr);
+  gap: 4px;
+  overflow: hidden;
+}
+
+.hour {
+  background: var(--muted);
+  border-radius: 6px;
+  padding: 4px;
+  text-align: center;
+  font-size: clamp(9px,1vw,12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.city-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: clamp(14px,1.2vw,18px);
+}
+
+.city-time {
+  font-weight: 500;
+  font-size: clamp(13px,1vw,16px);
+  color: #ddd;
+}
+
+/* ============================= */
+/* CALENDÁRIO                    */
+/* ============================= */
+.calendar-card {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px,1vw,8px);
+  min-height: 120px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.calendar-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.calendar-controls button {
+  padding: 4px 8px;
+  border: none;
+  border-radius: 6px;
+  background: #5a6f89;
+  color: #fff;
+  cursor: pointer;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7,1fr);
+  gap: 4px;
+  flex: 1;
+}
+
+.calendar-day,
+.calendar-today {
+  border-radius: 6px;
+  padding: clamp(2px,0.5vw,6px);
+  text-align: center;
+  font-size: clamp(9px,1vw,12px);
+  background: var(--muted);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.calendar-today {
+  background: var(--highlight);
+  color: #000;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}

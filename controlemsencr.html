@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>IRIS - Controle</title>
+<link rel="stylesheet" href="classes.css">
+</head>
+<body>
+<header>
+  <strong>IRIS Home Assistente</strong> - Central de Controle
+</header>
+<main>
+
+<div class="painel painel-col">
+
+  <!-- Sensores -->
+  <div class="subpainel">
+    <h3 style="text-align:center;">Sensores</h3>
+    <aside class="sensor-panel">
+      <div class="sensor-card"><h4>Quarto S.</h4><div class="values"><span id="temp1">25°C</span><span id="watt1">120W</span></div></div>
+      <div class="sensor-card"><h4>Quarto C.</h4><div class="values"><span id="temp5">26°C</span><span id="watt5">110W</span></div></div>
+      <div class="sensor-card"><h4>Banheiro</h4><div class="values"><span id="temp3">23°C</span><span id="watt3">60W</span></div></div>
+      <div class="sensor-card"><h4>Cozinha</h4><div class="values"><span id="temp6">28°C</span><span id="watt6">150W</span></div></div>
+      <div class="sensor-card"><h4>Sala</h4><div class="values"><span id="temp7">🌡 --°C</span><span id="watt7">150W</span></div></div>
+    </aside>
+  </div>
+
+  <!-- Controle Remoto -->
+  <div class="subpainel">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+      <h3 style="margin:0; flex:1;">Controle Remoto</h3>
+      <button class="icon-btn" style="flex:0 0 auto;padding:4px 8px;font-size:14px;" onclick="location.href='/controles.html'">Controles</button>
+    </div>
+
+    <div style="display:flex; gap:6px; flex:1; overflow:hidden;">
+      <!-- TV -->
+      <div class="room-panel" style="flex:1; min-width:0;">
+        <div style="display:flex; justify-content:center; margin-bottom:6px;">
+          <select id="tvSelect" style="background:#2c3e50; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-weight:700; cursor:pointer;">
+            <option value="sala">TV Sala</option>
+            <option value="quarto_casal">TV Q. Casal</option>
+            <option value="quarto_solteiro">TV Q. Solteiro</option>
+          </select>
+        </div>
+        <div class="buttons remote-buttons">
+          <button id="tv_sala_power" class="icon-btn-red-remote" data-label="Power" onclick="toggleRemote('tv_sala_power')">Power</button>
+          <button class="btn gray" data-label="App" onclick="sendIr('tv/app')">App</button>
+          <button class="btn gray" data-label="Input" onclick="sendIr('tv/Input')">Input</button>
+          <button class="btn channel" data-label="CH+" onclick="sendIr('tv/chup')">CH+</button>
+          <button class="btn gray" data-label="3D" onclick="sendIr('tv/3d')">3D</button>
+          <button class="btn volume" data-label="VOL+" onclick="sendIr('tv/volup')">VOL+</button>
+          <button class="btn channel" data-label="CH-" onclick="sendIr('tv/chdown')">CH-</button>
+          <button class="btn nav" data-label="▲" onclick="sendIr('tv/up')">▲</button>
+          <button class="btn volume" data-label="VOL-" onclick="sendIr('tv/voldown')">VOL-</button>
+          <button class="btn nav" data-label="◄" onclick="sendIr('tv/left')">◄</button>      
+          <button class="btn nav" data-label="OK" onclick="sendIr('tv/ok')">OK</button>
+          <button class="btn nav" data-label="►" onclick="sendIr('tv/right')">►</button>
+          <button class="btn gray" data-label="VOLTAR" onclick="sendIr('tv/back')">VOLTAR</button>
+          <button class="btn nav" data-label="▼" onclick="sendIr('tv/down')">▼</button>
+          <button class="btn gray" data-label="SAIR" onclick="sendIr('tv/exit')">SAÍR</button>
+        </div>
+      </div>
+
+      <!-- Ar Condicionado -->
+      <div class="room-panel" style="flex:1; min-width:0;">
+        <div style="display:flex; justify-content:center; margin-bottom:6px;">
+          <select id="acSelect" style="background:#2c3e50; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-weight:700; cursor:pointer;">
+            <option value="sala">AR Sala</option>
+            <option value="quarto_casal">AR Q. Casal</option>
+            <option value="quarto_solteiro">AR Q. Solteiro</option>
+          </select>
+        </div>
+        <div class="buttons remote-buttons">
+          <button id="ac_sala_power" class="icon-btn-red-remote" data-label="Power" onclick="toggleRemote('ac_sala_power')">Power</button>
+          <button class="btn power" data-label="POWER" onclick="sendIr('ac/power')">POWER</button>
+          <button class="btn menu" data-label="COND" onclick="sendIr('ac/ar')">COND.</button>
+          <button class="btn menu" data-label="VENT" onclick="sendIr('ac/fan')">VENT.</button>
+          <button class="btn menu" data-label="TEMP+" onclick="sendIr('ac/temp_up')">TEMP+</button>
+          <button class="btn menu" data-label="TEMP-" onclick="sendIr('ac/temp_down')">TEMP-</button>
+          <button class="btn menu" data-label="TIMER" onclick="sendIr('ac/timer')">TIMER</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Botões de navegação inferior -->
+  <div style="display:flex; justify-content:space-between; margin-top:20px;">
+    <button class="icon-btn" onclick="window.location.href='/moba/home.html'">🏠 Home</button>
+    <button class="icon-btn" onclick="window.location.href='https://irisassistant.duckdns.org/moba/controlem.html'">➡️ Disp</button>
+    <button class="icon-btn" onclick="window.location.href='https://irisassistant.duckdns.org/moba/controlemclical.html'">➡️ Clima/Cal</button>
+  </div>
+</div>
+
+<script>
+// ==================== Controle Remoto ====================
+const remoteButtons = {};
+document.querySelectorAll('.icon-btn-red-remote').forEach(btn => remoteButtons[btn.id] = btn);
+
+function updateRemoteButtonVisual(buttonId, state) {
+  const btn = remoteButtons[buttonId];
+  if(!btn) return;
+  btn.classList.toggle('active', state);
+}
+
+async function toggleRemote(buttonId){
+  try {
+    const res = await fetch(`/esp/remote/toggle?button=${buttonId}`);
+    const data = await res.json();
+    Object.keys(data).forEach(id => updateRemoteButtonVisual(id, data[id]));
+  } catch(e) { console.error(e); }
+}
+
+async function refreshRemoteStates() {
+  try {
+    const res = await fetch('/esp/remote_state');
+    const states = await res.json();
+    Object.keys(states).forEach(id => updateRemoteButtonVisual(id, states[id]));
+  } catch(e) { console.error(e); }
+}
+
+refreshRemoteStates();
+setInterval(refreshRemoteStates,5000);
+</script>
+
+</body>
+</html>

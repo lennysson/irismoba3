@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<link rel="stylesheet" href="classes.css">
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>IRIS - Cozinha</title>
+<style>
+
+</style>
+</head>
+<body>
+<header>
+  <strong>IRIS Home Assistente</strong> - Cozinha
+</header>
+<main>
+ <div class="painel painel-col">
+
+
+     <!--COMODOS TESTE--> 
+
+
+   <!-- DISPOSITIVO -->
+
+  <div class="subpainel">
+  <h3 style="text-align:center;">Dispositivos</h3>
+      <div class="buttons">
+        <button id="Cozinha_lamp1" class="icon-btn" data-label="Lâmpada 1" onclick="toggleDevice(this,'Cozinha_lamp1')">💡</button>
+        <button id="Cozinha_plug" class="icon-btn" data-label="Tomadas" onclick="toggleDevice(this,'Cozinha_plug')">🔌</button>
+        <button id="cozinha_microwave" class="icon-btn" data-label="Microondas"onclick="toggleDevice(this,'cozinha_microwave')">🍽️</button>
+        <button id="cozinha_airfryer" class="icon-btn" data-label="Airfryer"onclick="toggleDevice(this,'cozinha_airfryer')">🍟</button>
+        <button id="cozinha_coffee" class="icon-btn" data-label="Cafeteira"onclick="toggleDevice(this,'cozinha_coffee')">☕</button>
+    </div>
+ 
+   
+  </div>
+<!-- SENSORES -->
+
+  <div class="subpainel">
+     <h3 style="text-align:center;">Sensores</h3>
+     <div class="buttons">
+        <div class="sensor-card"><h4><span id="temp7">🌡 --°C</span></h4></div>
+        <div class="sensor-card"><h4><span id="watt7">100W</span></h4></div>
+   </div>
+  </div>
+
+<!-- Spotify -->
+    <div class="subpainel">
+    <h3 style="text-align:center; margin-bottom:8px;">Spotify</h3>
+    <iframe style="border-radius:12px" 
+      src="https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M?utm_source=generator" 
+      width="100%" height="380" 
+      frameBorder="0" 
+      allowfullscreen="" 
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+      loading="lazy">
+    </iframe>
+   </div>
+ 
+
+<!--FIM COMODO TESTE-->
+  <!-- Botões de navegação inferior -->
+  <div style="display:flex; justify-content:space-between; margin-top:20px;">
+    <button class="icon-btn" onclick="window.location.href='/moba/home.html'">🏠 Home</button>
+    <button class="icon-btn" onclick="window.location.href='https://irisassistant.duckdns.org/moba/cozinhamcr.html'">➡️ C.Rem</button>
+    <button class="icon-btn" onclick="window.location.href='https://irisassistant.duckdns.org/moba/cozinhamclical.html'">➡️ Clima/Cal</button>
+  </div>
+
+
+</main>
+
+<script>
+
+// ==================== Mapeamento de dispositivos ====================
+const deviceMap = {
+  "Cozinha_lamp1":"Cozinha_lamp1","Cozinha_plug":"Cozinha_plug","cozinha_microwave":"cozinha_microwave","cozinha_airfryer":"cozinha_airfryer","cozinha_coffee":"cozinha_coffee"
+};
+
+// Botões de dispositivos
+const deviceButtons = {};
+document.querySelectorAll('.icon-btn').forEach(btn => deviceButtons[btn.id] = btn);
+
+// Atualiza visual do botão
+function updateButtonState(buttonId, state){
+  const btn = deviceButtons[buttonId];
+  if(!btn) return;
+  btn.classList.toggle('active', state);
+}
+
+// Toggle dispositivo
+async function toggleDevice(btn, buttonId){
+  try {
+    const espDevice = deviceMap[buttonId];
+    const res = await fetch(`/esp/toggle?device=${espDevice}`);
+    const data = await res.json();
+    if(data[espDevice]!==undefined){
+      updateButtonState(buttonId, data[espDevice]);
+    }
+    updateDeviceStates();
+  } catch(e){ console.error("Erro ao alternar dispositivo:", e); }
+}
+
+// Atualiza todos os estados do ESP
+async function updateDeviceStates(){
+  try{
+    const res = await fetch('/esp/device_states');
+    const states = await res.json();
+    Object.keys(deviceMap).forEach(buttonId=>{
+      const espDevice = deviceMap[buttonId];
+      if(states[espDevice]!==undefined){
+        updateButtonState(buttonId, states[espDevice]);
+      }
+    });
+  } catch(e){ console.error("Erro ao atualizar estados:", e); }
+}
+
+// Atualização periódica
+setInterval(updateDeviceStates, 5000);
+updateDeviceStates();
+
+// ==================== Controle Remoto ====================
+const remoteButtons = {};
+document.querySelectorAll('.icon-btn-red-remote').forEach(btn => remoteButtons[btn.id] = btn);
+
+// Atualiza visual do botão conforme estado
+function updateRemoteButtonVisual(buttonId, state) {
+  const btn = remoteButtons[buttonId];
+  if(!btn) return;
+  btn.classList.toggle('active', state); // vermelho/ligado se ativo
+}
+
+// Toggle remoto ao clicar
+async function toggleRemote(buttonId){
+  try {
+    const res = await fetch(`/esp/remote/toggle?button=${buttonId}`);
+    const data = await res.json();
+    Object.keys(data).forEach(id => {
+      updateRemoteButtonVisual(id, data[id]);
+    });
+  } catch(e) {
+    console.error("Erro toggle remoto:", e);
+  }
+}
+
+// Atualiza o estado de todos os remotes do ESP
+async function refreshRemoteStates() {
+  try {
+    const res = await fetch('/esp/remote_state');
+    const states = await res.json();
+    Object.keys(states).forEach(id => {
+      updateRemoteButtonVisual(id, states[id]);
+    });
+  } catch(e) {
+    console.error("Erro ao atualizar estados do controle remoto:", e);
+  }
+}
+
+// ==================== Inicialização ====================
+// Atualiza os remotes imediatamente ao carregar a página
+refreshRemoteStates();
+
+// Atualiza periodicamente a cada 5 segundos
+setInterval(refreshRemoteStates, 5000);
+
+// ==================== Temperatura ====================
+const tempSalaSpan = document.getElementById('temp7');
+
+async function updateTemperatureSala(){
+  try{
+    const res = await fetch('/esp/temperature');
+    const data = await res.json();
+    tempSalaSpan.innerText = `🌡 ${data.temperature.toFixed(1)}°C`;
+  } catch(e){ console.error("Erro ao atualizar temperatura:", e); }
+}
+
+setInterval(updateTemperatureSala, 5000);
+updateTemperatureSala();
+
+
+
+</script>
+</body>
+</html>

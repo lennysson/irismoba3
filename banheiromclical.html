@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<link rel="stylesheet" href="classes.css">
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>IRIS - Banheiro</title>
+<style>
+
+</style>
+</head>
+<body>
+<header>
+  <strong>IRIS Home Assistente</strong> - Banheiro
+</header>
+<main>
+
+
+<!-- Previsão -->
+<div class="painel painel-col">
+  <div class="subpainel">
+    <div class="weather-card">
+      <div class="weather-search">
+        <input id="cityInput" type="text" placeholder="Digite a cidade...">
+        <button id="searchBtn">Buscar</button>
+      </div>
+      <div class="city-header">
+        <div id="cityName"></div>
+        <div id="cityTime" class="city-time"></div>
+      </div>
+      <div id="currentWeather" class="current-weather"></div>
+      <div id="hourlyForecast" class="hourly-forecast"></div>
+    </div>
+  </div>
+<!-- Calendário -->
+
+  <div class="subpainel">
+    <div class="calendar-card">
+      <div class="calendar-header">
+        <div id="calendarTitle" style="font-weight:700"></div>
+        <div class="calendar-controls">
+          <button onclick="changeMonth(-1)">&#8249;</button>
+          <button onclick="goToday()">Hoje</button>
+          <button onclick="changeMonth(1)">&#8250;</button>
+        </div>
+      </div>
+      <div id="calendar" class="calendar-grid"></div>
+    </div>
+  </div>
+   <!-- Botões de navegação inferior -->
+  <div style="display:flex; justify-content:space-between; margin-top:20px;">
+    <button class="icon-btn" onclick="window.location.href='/moba/home.html'">🏠 Home</button>
+    <button class="icon-btn" onclick="window.location.href='https://irisassistant.duckdns.org/moba/banheirom.html'">➡️ Disp</button>
+    <button class="icon-btn" onclick="window.location.href='https://irisassistant.duckdns.org/moba/banheiromSpotify.html'">➡️ Spotify</button>
+  </div>
+</div>
+
+</main>
+
+<script>
+
+  
+// ==================== Remote Controle ====================
+
+const remoteButtons = {};
+document.querySelectorAll('.icon-btn-red-remote').forEach(btn => remoteButtons[btn.id] = btn);
+
+// Atualiza visual do botão conforme estado
+function updateRemoteButtonVisual(buttonId, state) {
+  const btn = remoteButtons[buttonId];
+  if(!btn) return;
+  btn.classList.toggle('active', state); // verde se ligado
+}
+
+// Atualiza todos os estados do servidor
+async function refreshRemoteStates() {
+  try {
+    const res = await fetch('/esp/remote_state');
+    const states = await res.json();
+    Object.keys(states).forEach(id => updateRemoteButtonVisual(id, states[id]));
+  } catch(e) {
+    console.error("Erro ao atualizar estados do controle remoto:", e);
+  }
+}
+
+// Toggle TV Power
+async function toggleTvPowerRemote(btn) {
+  try {
+    const res = await fetch('/esp/tv/power');
+    const states = await res.json();
+    Object.keys(states).forEach(id => updateRemoteButtonVisual(id, states[id]));
+  } catch(e) {
+    console.error("Erro ao enviar IR para a TV:", e);
+  }
+}
+
+// Polling automático
+setInterval(refreshRemoteStates, 2000);
+window.addEventListener('load', refreshRemoteStates);
+
+// envia comando do Remote Controle que não usa atualização para o Servidor 
+function sendIr(cmd){
+  fetch(`/esp/${cmd}`).catch(console.error);
+}
+
+// ==================== Dispositivos Controle ====================
+const deviceButtons={};
+document.querySelectorAll('.icon-btn').forEach(btn => deviceButtons[btn.id]=btn);
+
+function updateButtonState(device,state){
+  const btn=deviceButtons[device];if(!btn)return;
+  btn.classList.toggle('active', state);
+}
+// Atualiza estado remoto do servidor Dispositivos
+async function updateDeviceStates(){
+  try{
+    const res = await fetch('/esp/device_states');
+    const states = await res.json();
+    Object.keys(states).forEach(d => updateButtonState(d, states[d]));
+  }catch(e){ console.error("Erro ao atualizar estados:", e); }
+}
+// Botão Dispositivos
+async function toggleDevice(btn, device){
+  try{
+    const res = await fetch(`/esp/toggle?device=${device}`);
+    const data = await res.json();
+    if(data[device]!==undefined) updateButtonState(device, data[device]);
+    updateDeviceStates();
+  }catch(e){ console.error("Erro toggle:", e); }
+}
+
+
+
+/* Weather */
+const weatherKey='9e876e2227984dc2b3612542252509';
+let activeTimeZone=null;
+// Função para pegar localização automática
+function getLocationWeather() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        const query = `${lat},${lon}`;
+        await fetchWeather(query);
+      },
+      (error) => {
+        console.error("Erro ao obter localização:", error);
+        alert("Não foi possível obter sua localização. Digite a cidade manualmente.");
+      }
+    );
+  } else {
+    alert("Geolocalização não é suportada pelo seu navegador.");
+  }
+}
+
+// Chama a função ao carregar a página
+window.addEventListener('load', getLocationWeather);
+
+async function fetchWeather(query){
+  const url=`https://api.weatherapi.com/v1/forecast.json?key=${weatherKey}&q=${encodeURIComponent(query)}&days=1&hours=5&lang=pt`;
+  try{
+    const res=await fetch(url);
+    if(!res.ok)throw new Error('Cidade não encontrada');
+    const data=await res.json();
+    document.getElementById('cityName').innerText=`${data.location.name}, ${data.location.region||data.location.country}`;
+    activeTimeZone=data.location.tz_id||null;
+    updateClock();
+    document.getElementById('currentWeather').innerText=`🌡 ${data.current.temp_c}°C — ${data.current.condition.text}`;
+    const hourlyDiv=document.getElementById('hourlyForecast');
+    hourlyDiv.innerHTML='';
+    const hours=data.forecast.forecastday[0].hour.slice(0,8);
+    hours.forEach(h=>{
+      const cell=document.createElement('div');cell.className='hour';
+      const time=h.time.split(' ')[1].slice(0,5);
+      const icon=h.condition.icon.startsWith('http')?h.condition.icon:`https:${h.condition.icon}`;
+      cell.innerHTML=`<div style="font-weight:700">${time}</div><div style="margin:4px 0"><img src="${icon}" width="32"/></div><div>${h.temp_c}°C</div>`;
+      hourlyDiv.appendChild(cell);
+    });
+  }catch(e){console.error(e);alert(e.message);}
+}
+document.getElementById('searchBtn').addEventListener('click',()=>{const city=document.getElementById('cityInput').value.trim();if(city) fetchWeather(city);});
+function updateClock(){if(!activeTimeZone)return;const now=new Date(new Date().toLocaleString('en-US',{timeZone:activeTimeZone}));document.getElementById('cityTime').innerText=now.toLocaleTimeString();setTimeout(updateClock,1000);}
+
+/* Calendário */
+let today=new Date(),currentMonth=today.getMonth(),currentYear=today.getFullYear();
+function renderCalendar(month=currentMonth,year=currentYear){
+  const calendar=document.getElementById('calendar');calendar.innerHTML='';
+  const firstDay=new Date(year,month,1).getDay();
+  const lastDay=new Date(year,month+1,0).getDate();
+  const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  document.getElementById('calendarTitle').innerText=`${monthNames[month]} ${year}`;
+  for(let i=0;i<firstDay;i++){calendar.appendChild(document.createElement('div'));}
+  for(let d=1;d<=lastDay;d++){
+    const div=document.createElement('div');div.className='calendar-day';
+    if(d===today.getDate()&&month===today.getMonth()&&year===today.getFullYear())div.className='calendar-today';
+    div.innerText=d;
+    calendar.appendChild(div);
+  }
+}
+function changeMonth(delta){currentMonth+=delta;if(currentMonth>11){currentMonth=0;currentYear++;}if(currentMonth<0){currentMonth=11;currentYear--;}renderCalendar(currentMonth,currentYear);}
+function goToday(){currentMonth=today.getMonth();currentYear=today.getFullYear();renderCalendar(currentMonth,currentYear);}
+renderCalendar();
+
+
+
+// Polling automático
+setInterval(refreshRemoteStates, 2000);
+window.addEventListener('load', refreshRemoteStates);
+
+</script>
+</body>
+</html>

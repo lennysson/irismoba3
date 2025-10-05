@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<link rel="stylesheet" href="classes.css">
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>IRIS - Hall de Entrada</title>
+<style>
+
+</style>
+</head>
+<body>
+<header>
+  <strong>IRIS Home Assistente</strong> - Hall de Entrada
+</header>
+ <div class="painel painel-col">
+  <div class="subpainel">
+  <h3 style="text-align:center;">Dispositivos</h3>
+      <div class="buttons">
+        <button id="Hall_entrada_lamp1" class="icon-btn" data-label="Lâmpada 1" onclick="toggleDevice(this,'Hall_entrada_lamp1')">💡</button>
+    </div>
+ 
+   
+  </div>
+<!-- SENSORES -->
+
+  <div class="subpainel">
+     <h3 style="text-align:center;">Sensores</h3>
+     <div class="buttons">
+        <div class="sensor-card"><div class="values"><h4><span id="temp7">25°C</span> </h4></div></div>
+        <div class="sensor-card"><div class="values"><h4><span id="watt7">100W</span></h4></div></div>
+   </div>
+  </div>
+
+ 
+
+<!--FIM COMODO TESTE-->
+   <!-- Botões de navegação inferior -->
+  <div style="display:flex; justify-content:space-between; margin-top:20px;">
+    <button class="icon-btn" onclick="window.location.href='/moba/home.html'">🏠 Home</button>
+    <button class="icon-btn" onclick="window.location.href='https://irisassistant.duckdns.org/moba/hallentradamSpotify.html'">➡️ Spotify</button>
+    <button class="icon-btn" onclick="window.location.href='https://irisassistant.duckdns.org/moba/hallentradamclical.html'">➡️ Clima/Cal</button>
+  </div>
+
+
+</main>
+
+<script>
+const deviceMap = {
+
+  "Hall_entrada_lamp1":"Hall_entrada_lamp1"
+};
+  
+// ==================== Remote Controle ====================
+
+const remoteButtons = {};
+document.querySelectorAll('.icon-btn-red-remote').forEach(btn => remoteButtons[btn.id] = btn);
+
+// Atualiza visual do botão conforme estado
+function updateRemoteButtonVisual(buttonId, state) {
+  const btn = remoteButtons[buttonId];
+  if(!btn) return;
+  btn.classList.toggle('active', state); // verde se ligado
+}
+
+// Atualiza todos os estados do servidor
+async function refreshRemoteStates() {
+  try {
+    const res = await fetch('/esp/remote_state');
+    const states = await res.json();
+    Object.keys(states).forEach(id => updateRemoteButtonVisual(id, states[id]));
+  } catch(e) {
+    console.error("Erro ao atualizar estados do controle remoto:", e);
+  }
+}
+
+// Toggle TV Power
+async function toggleTvPowerRemote(btn) {
+  try {
+    const res = await fetch('/esp/tv/power');
+    const states = await res.json();
+    Object.keys(states).forEach(id => updateRemoteButtonVisual(id, states[id]));
+  } catch(e) {
+    console.error("Erro ao enviar IR para a TV:", e);
+  }
+}
+
+// Polling automático
+setInterval(refreshRemoteStates, 2000);
+window.addEventListener('load', refreshRemoteStates);
+
+// envia comando do Remote Controle que não usa atualização para o Servidor 
+function sendIr(cmd){
+  fetch(`/esp/${cmd}`).catch(console.error);
+}
+
+// ==================== Dispositivos Controle ====================
+const deviceButtons={};
+document.querySelectorAll('.icon-btn').forEach(btn => deviceButtons[btn.id]=btn);
+
+function updateButtonState(device,state){
+  const btn=deviceButtons[device];if(!btn)return;
+  btn.classList.toggle('active', state);
+}
+// Atualiza estado remoto do servidor Dispositivos
+async function updateDeviceStates(){
+  try{
+    const res = await fetch('/esp/device_states');
+    const states = await res.json();
+    Object.keys(states).forEach(d => updateButtonState(d, states[d]));
+  }catch(e){ console.error("Erro ao atualizar estados:", e); }
+}
+// Botão Dispositivos
+async function toggleDevice(btn, device){
+  try{
+    const res = await fetch(`/esp/toggle?device=${device}`);
+    const data = await res.json();
+    if(data[device]!==undefined) updateButtonState(device, data[device]);
+    updateDeviceStates();
+  }catch(e){ console.error("Erro toggle:", e); }
+}
+
+
+// Polling automático
+setInterval(refreshRemoteStates, 2000);
+window.addEventListener('load', refreshRemoteStates);
+
+</script>
+</body>
+</html>

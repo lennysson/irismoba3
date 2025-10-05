@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>IRIS - Sala de Jantar</title>
+<link rel="stylesheet" href="classes.css">
+<style>
+  html, body {
+    overflow-x: hidden; /* remove scroll horizontal */
+  }
+</style>
+</head>
+<body>
+<header>
+  <strong>IRIS Home Assistente</strong> - Sala de Jantar
+</header>
+<main>
+<div class="painel painel-col">
+
+  <!-- Previsão do tempo -->
+  <div class="subpainel">
+    <div class="weather-card">
+      <div class="weather-search">
+        <input id="cityInput" type="text" placeholder="Digite a cidade...">
+        <button id="searchBtn">Buscar</button>
+      </div>
+      <div class="city-header">
+        <div id="cityName"></div>
+        <div id="cityTime" class="city-time"></div>
+      </div>
+      <div id="currentWeather" class="current-weather"></div>
+      <div id="hourlyForecast" class="hourly-forecast"></div>
+    </div>
+  </div>
+
+  <!-- Calendário -->
+  <div class="subpainel">
+    <div class="calendar-card">
+      <div class="calendar-header">
+        <div id="calendarTitle" style="font-weight:700"></div>
+        <div class="calendar-controls">
+          <button onclick="changeMonth(-1)">&#8249;</button>
+          <button onclick="goToday()">Hoje</button>
+          <button onclick="changeMonth(1)">&#8250;</button>
+        </div>
+      </div>
+      <div id="calendar" class="calendar-grid"></div>
+    </div>
+  </div>
+
+  <!-- Botões de navegação inferior -->
+  <div style="display:flex; justify-content:space-between; margin-top:20px;">
+    <button class="icon-btn" onclick="window.location.href='/moba/home.html'">🏠 Home</button>
+    <button class="icon-btn" onclick="window.location.href='https://irisassistant.duckdns.org/moba/salajm.html'">➡️ Disp.</button>
+    <button class="icon-btn" onclick="window.location.href='https://irisassistant.duckdns.org/moba/salajmcr.html'">➡️ C.Rem</button>
+    
+  </div>
+
+</div>
+</main>
+
+<script>
+// ==================== Weather ====================
+const weatherKey='9e876e2227984dc2b3612542252509';
+let activeTimeZone=null;
+
+function getLocationWeather() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        const query = `${lat},${lon}`;
+        await fetchWeather(query);
+      },
+      (error) => {
+        console.error("Erro ao obter localização:", error);
+        alert("Não foi possível obter sua localização. Digite a cidade manualmente.");
+      }
+    );
+  }
+}
+window.addEventListener('load', getLocationWeather);
+
+async function fetchWeather(query){
+  const url=`https://api.weatherapi.com/v1/forecast.json?key=${weatherKey}&q=${encodeURIComponent(query)}&days=1&hours=5&lang=pt`;
+  try{
+    const res=await fetch(url);
+    if(!res.ok)throw new Error('Cidade não encontrada');
+    const data=await res.json();
+    document.getElementById('cityName').innerText=`${data.location.name}, ${data.location.region||data.location.country}`;
+    activeTimeZone=data.location.tz_id||null;
+    updateClock();
+    document.getElementById('currentWeather').innerText=`🌡 ${data.current.temp_c}°C — ${data.current.condition.text}`;
+    const hourlyDiv=document.getElementById('hourlyForecast');
+    hourlyDiv.innerHTML='';
+    const hours=data.forecast.forecastday[0].hour.slice(0,8);
+    hours.forEach(h=>{
+      const cell=document.createElement('div');cell.className='hour';
+      const time=h.time.split(' ')[1].slice(0,5);
+      const icon=h.condition.icon.startsWith('http')?h.condition.icon:`https:${h.condition.icon}`;
+      cell.innerHTML=`<div style="font-weight:700">${time}</div><div style="margin:4px 0"><img src="${icon}" width="32"/></div><div>${h.temp_c}°C</div>`;
+      hourlyDiv.appendChild(cell);
+    });
+  }catch(e){console.error(e);alert(e.message);}
+}
+document.getElementById('searchBtn').addEventListener('click',()=>{
+  const city=document.getElementById('cityInput').value.trim();
+  if(city) fetchWeather(city);
+});
+
+function updateClock(){
+  if(!activeTimeZone) return;
+  const now=new Date(new Date().toLocaleString('en-US',{timeZone:activeTimeZone}));
+  document.getElementById('cityTime').innerText=now.toLocaleTimeString();
+  setTimeout(updateClock,1000);
+}
+
+// ==================== Calendário ====================
+let today=new Date(),currentMonth=today.getMonth(),currentYear=today.getFullYear();
+
+function renderCalendar(month=currentMonth,year=currentYear){
+  const calendar=document.getElementById('calendar');calendar.innerHTML='';
+  const firstDay=new Date(year,month,1).getDay();
+  const lastDay=new Date(year,month+1,0).getDate();
+  const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  document.getElementById('calendarTitle').innerText=`${monthNames[month]} ${year}`;
+  for(let i=0;i<firstDay;i++){calendar.appendChild(document.createElement('div'));}
+  for(let d=1;d<=lastDay;d++){
+    const div=document.createElement('div');div.className='calendar-day';
+    if(d===today.getDate()&&month===today.getMonth()&&year===today.getFullYear())div.className='calendar-today';
+    div.innerText=d;
+    calendar.appendChild(div);
+  }
+}
+
+function changeMonth(delta){
+  currentMonth+=delta;
+  if(currentMonth>11){currentMonth=0;currentYear++;}
+  if(currentMonth<0){currentMonth=11;currentYear--;}
+  renderCalendar(currentMonth,currentYear);
+}
+
+function goToday(){
+  currentMonth=today.getMonth();currentYear=today.getFullYear();
+  renderCalendar(currentMonth,currentYear);
+}
+
+renderCalendar();
+</script>
+</body>
+</html>

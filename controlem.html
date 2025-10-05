@@ -1,0 +1,159 @@
+<!DOCTYPE html> 
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>IRIS - Controle</title>
+<link rel="stylesheet" href="classes.css">
+</head>
+<body>
+<header>
+  <strong>IRIS Home Assistente</strong> - Central de Controle
+</header>
+<main>
+<div class="painel painel-col">
+  <div class="subpainel">
+    <div class="side-panel">
+
+      <!-- Quarto Solteiro -->
+      <div class="room-panel"><h3>Quarto S.</h3>
+        <div class="buttons">
+          <button id="quarto_s_lamp1" class="icon-btn" data-label="Lâmpada 1" onclick="toggleDevice(this,'quarto_s_lamp1')">💡</button>
+          <button id="quarto_s_lamp2" class="icon-btn" data-label="Lâmpada 2" onclick="toggleDevice(this,'quarto_s_lamp2')">💡</button>
+          <button id="quarto_s_plug" class="icon-btn" data-label="Tomadas" onclick="toggleDevice(this,'quarto_s_plug')">🔌</button>
+          <button id="quarto_s_pc" class="icon-btn" data-label="Computador" onclick="toggleDevice(this,'quarto_s_pc')">🖥️</button>
+          <button id="quarto_s_curtain" class="icon-btn" data-label="Cortina" onclick="toggleDevice(this,'quarto_s_curtain')">⊞</button>
+          <button id="quarto_s_fan" class="icon-btn" data-label="Ventilador" onclick="toggleDevice(this,'quarto_s_fan')">✇🌫</button>
+        </div>
+      </div>
+
+      <!-- Quarto Casal -->
+      <div class="room-panel"><h3>Quarto C.</h3>
+        <div class="buttons">
+          <button id="quarto_c_lamp1" class="icon-btn" data-label="Lâmpada 1" onclick="toggleDevice(this,'quarto_c_lamp1')">💡</button>
+          <button id="quarto_c_plug" class="icon-btn" data-label="Tomadas" onclick="toggleDevice(this,'quarto_c_plug')">🔌</button>
+          <button id="quarto_c_pc" class="icon-btn" data-label="Computador" onclick="toggleDevice(this,'quarto_c_pc')">🖥️</button>
+          <button id="quarto_c_curtain" class="icon-btn" data-label="Cortina" onclick="toggleDevice(this,'quarto_c_curtain')">⊞</button>
+          <button id="quarto_c_fan" class="icon-btn" data-label="Ventilador" onclick="toggleDevice(this,'quarto_c_fan')">✇🌫</button>
+        </div>
+      </div>
+
+      <!-- Sala -->
+      <div class="room-panel"><h3>Sala</h3>
+        <div class="buttons">
+          <button id="sala_lamp1" class="icon-btn" data-label="Lâmpada 1" onclick="toggleDevice(this,'sala_lamp1')">💡</button>
+          <button id="sala_plug" class="icon-btn" data-label="Tomadas" onclick="toggleDevice(this,'sala_plug')">🔌</button>
+          <button id="sala_pc" class="icon-btn" data-label="Computador" onclick="toggleDevice(this,'sala_pc')">🖥️</button>
+          <button id="sala_curtain" class="icon-btn" data-label="Cortina" onclick="toggleDevice(this,'sala_curtain')">⊞</button>
+          <button id="sala_fan" class="icon-btn" data-label="Ventilador" onclick="toggleDevice(this,'sala_fan')">✇🌫</button>
+        </div>
+      </div>
+
+      <!-- Cozinha -->
+      <div class="room-panel"><h3>Cozinha</h3>
+        <div class="buttons">
+          <button id="Cozinha_lamp1" class="icon-btn" data-label="Lâmpada 1" onclick="toggleDevice(this,'Cozinha_lamp1')">💡</button>
+          <button id="Cozinha_plug" class="icon-btn" data-label="Tomadas" onclick="toggleDevice(this,'Cozinha_plug')">🔌</button>
+          <button id="cozinha_microwave" class="icon-btn" data-label="Microondas" onclick="toggleDevice(this,'cozinha_microwave')">🍽️</button>
+          <button id="cozinha_airfryer" class="icon-btn" data-label="Airfryer" onclick="toggleDevice(this,'cozinha_airfryer')">🍟</button>
+          <button id="cozinha_coffee" class="icon-btn" data-label="Cafeteira" onclick="toggleDevice(this,'cozinha_coffee')">☕</button>
+        </div>
+      </div>
+
+      <!-- Banheiro -->
+      <div class="room-panel"><h3>Banheiro</h3>
+        <div class="buttons">
+          <button id="Banheiro_lamp1" class="icon-btn" data-label="Lâmpada 1" onclick="toggleDevice(this,'Banheiro_lamp1')">💡</button>
+          <button id="Banheiro_lamp2" class="icon-btn" data-label="Lâmpada 2" onclick="toggleDevice(this,'Banheiro_lamp2')">💡</button>
+          <button id="Banheiro_plug" class="icon-btn" data-label="Tomadas" onclick="toggleDevice(this,'Banheiro_plug')">🔌</button>
+        </div>
+      </div>
+
+      <!-- Lavanderia -->
+      <div class="room-panel"><h3>Lavanderia</h3>
+        <div class="buttons">
+          <button id="lavanderia_lamp1" class="icon-btn" data-label="Lâmpada 1" onclick="toggleDevice(this,'lavanderia_lamp1')">💡</button>
+          <button id="lavanderia_plug" class="icon-btn" data-label="Tomadas" onclick="toggleDevice(this,'lavanderia_plug')">🔌</button>
+          <button id="lavanderia_machine" class="icon-btn" data-label="Lava Roupa" onclick="toggleDevice(this,'lavanderia_machine')">🧺</button>
+        </div>
+      </div>
+
+      <!-- Hall -->
+      <div class="room-panel"><h3>Hall</h3>
+        <div class="buttons">
+          <button id="Hall_lamp1" class="icon-btn" data-label="Lâmpada 1" onclick="toggleDevice(this,'Hall_lamp1')">💡</button>
+        </div>
+      </div>
+
+      <!-- Hall Entrada -->
+      <div class="room-panel"><h3>Hall Entrada</h3>
+        <div class="buttons">
+          <button id="Hall_entrada_lamp1" class="icon-btn" data-label="Lâmpada 1" onclick="toggleDevice(this,'Hall_entrada_lamp1')">💡</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Botões de navegação inferior -->
+  <div style="display:flex; justify-content:space-between; margin-top:20px;">
+    <button class="icon-btn" onclick="window.location.href='/moba/home.html'">🏠 Home</button>
+    <button class="icon-btn" onclick="window.location.href='https://irisassistant.duckdns.org/moba/controlemsencr.html'">➡️ Sen/C.Rem</button>
+    <button class="icon-btn" onclick="window.location.href='https://irisassistant.duckdns.org/moba/controlemclical.html'">➡️ Clima/Cal</button>
+  </div>
+
+</div>
+</main>
+
+<script>
+// ==================== Mapeamento de dispositivos ====================
+const deviceMap = {
+  "quarto_s_lamp1":"quarto_s_lamp1","quarto_s_lamp2":"quarto_s_lamp2","quarto_s_plug":"quarto_s_plug","quarto_s_pc":"quarto_s_pc","quarto_s_curtain":"quarto_s_curtain","quarto_s_fan":"quarto_s_fan",
+  "quarto_c_lamp1":"quarto_c_lamp1","quarto_c_plug":"quarto_c_plug","quarto_c_pc":"quarto_c_pc","quarto_c_curtain":"quarto_c_curtain","quarto_c_fan":"quarto_c_fan",
+  "sala_lamp1":"sala_lamp1","sala_plug":"sala_plug","sala_pc":"sala_pc","sala_curtain":"sala_curtain","sala_fan":"sala_fan",
+  "Cozinha_lamp1":"Cozinha_lamp1","Cozinha_plug":"Cozinha_plug","cozinha_microwave":"cozinha_microwave","cozinha_airfryer":"cozinha_airfryer","cozinha_coffee":"cozinha_coffee",
+  "Banheiro_lamp1":"Banheiro_lamp1","Banheiro_lamp2":"Banheiro_lamp2","Banheiro_plug":"Banheiro_plug",
+  "lavanderia_lamp1":"lavanderia_lamp1","lavanderia_plug":"lavanderia_plug","lavanderia_machine":"lavanderia_machine",
+  "Hall_lamp1":"Hall_lamp1",
+  "Hall_entrada_lamp1":"Hall_entrada_lamp1"
+};
+
+const deviceButtons = {};
+document.querySelectorAll('.icon-btn').forEach(btn => deviceButtons[btn.id] = btn);
+
+function updateButtonState(buttonId, state){
+  const btn = deviceButtons[buttonId];
+  if(!btn) return;
+  btn.classList.toggle('active', state);
+}
+
+async function toggleDevice(btn, buttonId){
+  try {
+    const espDevice = deviceMap[buttonId];
+    const res = await fetch(`/esp/toggle?device=${espDevice}`);
+    const data = await res.json();
+    if(data[espDevice]!==undefined){
+      updateButtonState(buttonId, data[espDevice]);
+    }
+    updateDeviceStates();
+  } catch(e){ console.error(e); }
+}
+
+async function updateDeviceStates(){
+  try{
+    const res = await fetch('/esp/device_states');
+    const states = await res.json();
+    Object.keys(deviceMap).forEach(buttonId=>{
+      const espDevice = deviceMap[buttonId];
+      if(states[espDevice]!==undefined){
+        updateButtonState(buttonId, states[espDevice]);
+      }
+    });
+  } catch(e){ console.error(e); }
+}
+
+setInterval(updateDeviceStates,5000);
+updateDeviceStates();
+</script>
+</body>
+</html>
